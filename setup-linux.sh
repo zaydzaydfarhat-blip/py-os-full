@@ -107,7 +107,8 @@ chmod 644 "$APP_DIR/py-os.desktop"
 
 # Make the launchers available in future terminal sessions.
 PATH_LINE='export PATH="$HOME/.local/bin:$PATH"'
-for rc_file in "$HOME/.profile" "$HOME/.bashrc" "$HOME/.zshrc"; do
+# Cover login and interactive shells for Bash, Zsh, and common desktop sessions.
+for rc_file in "$HOME/.profile" "$HOME/.bash_profile" "$HOME/.bashrc" "$HOME/.zprofile" "$HOME/.zshrc"; do
     if ! grep -Fqx "$PATH_LINE" "$rc_file" 2>/dev/null; then
         printf '\n# PY-OS Full command-line launchers\n%s\n' "$PATH_LINE" >> "$rc_file"
     fi
