@@ -105,14 +105,20 @@ StartupNotify=true
 EOF
 chmod 644 "$APP_DIR/py-os.desktop"
 
-case ":$PATH:" in
-    *":$BIN_DIR:"*) ;;
-    *) echo "NOTE: Add $BIN_DIR to PATH to use py-os commands from a terminal." ;;
-esac
+# Make the launchers available in future terminal sessions.
+PATH_LINE='export PATH="$HOME/.local/bin:$PATH"'
+for rc_file in "$HOME/.profile" "$HOME/.bashrc" "$HOME/.zshrc"; do
+    if ! grep -Fqx "$PATH_LINE" "$rc_file" 2>/dev/null; then
+        printf '\n# PY-OS Full command-line launchers\n%s\n' "$PATH_LINE" >> "$rc_file"
+    fi
+done
 
 echo
 echo "PY-OS Full native Linux installation complete!"
-echo "Run: $BIN_DIR/py-os"
-echo "GUI:  $BIN_DIR/py-os-gui"
+echo "Run: py-os"
+echo "GUI:  py-os-gui"
 echo "Desktop entry: $APP_DIR/py-os.desktop"
-echo "If the commands are not found, add ~/.local/bin to your PATH."
+echo
+echo "For this terminal only, run:"
+echo 'export PATH="$HOME/.local/bin:$PATH"'
+echo "New terminals will have the commands automatically."
