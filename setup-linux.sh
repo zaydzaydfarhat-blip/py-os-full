@@ -132,9 +132,8 @@ case "$SHELL_NAME" in
         add_path_line "$HOME/.bashrc" "$PATH_LINE"
         if [[ -f "$HOME/.bash_profile" ]]; then
             add_path_line "$HOME/.bash_profile" '[[ -f "$HOME/.bashrc" ]] && source "$HOME/.bashrc"'
-        elif [[ -f "$HOME/.profile" ]]; then
-            add_path_line "$HOME/.profile" '[[ -f "$HOME/.bashrc" ]] && . "$HOME/.bashrc"'
         else
+            # Bash checks .bash_profile before .profile, so create the proper Bash login file.
             add_path_line "$HOME/.bash_profile" '[[ -f "$HOME/.bashrc" ]] && source "$HOME/.bashrc"'
         fi
         ;;
