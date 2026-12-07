@@ -41,7 +41,7 @@ if command -v apt-get >/dev/null 2>&1 && [[ " $IDS " == *" debian "* || " $IDS "
     "${SUDO[@]}" apt-get update
     install_packages apt-get install -y python3 python3-tk git python3-pip python3-venv
 elif command -v pacman >/dev/null 2>&1; then
-    install_packages pacman -Sy --needed --noconfirm python git tk
+    install_packages pacman -Syu --needed --noconfirm python git tk
 elif command -v dnf >/dev/null 2>&1; then
     install_packages dnf install -y python3 python3-tkinter git
 elif command -v zypper >/dev/null 2>&1; then
@@ -72,8 +72,8 @@ EOF
 cat > "$BIN_DIR/py-os-gui" <<EOF
 #!/usr/bin/env bash
 PROJECT_DIR='$PROJECT_DIR'
-if [[ -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" ]]; then
-    echo "No graphical display detected. Log in to your Linux desktop (X11 or Wayland/XWayland) and try again."
+if [[ -z "${DISPLAY:-}" ]]; then
+    echo "No X11 display detected. Log in to a graphical desktop with XWayland enabled, then try again."
     exit 1
 fi
 exec "$PYTHON" "$PROJECT_DIR/gui/pyos.py" "$@"
