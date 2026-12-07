@@ -1,6 +1,38 @@
 # PY-OS Full
 
-PY-OS Full combines **PY-OS CLI** and **PY-OS GUI** in one project for Termux. Both programs live in the same GitHub repository, so one `git pull` updates both.
+PY-OS Full combines **PY-OS CLI** and **PY-OS GUI** in one project. It supports native Linux PCs as well as the original Termux environment. Both programs live in the same repository, so one update refreshes both.
+
+## Native Linux PC installation (no Termux or PRoot)
+
+This installs PY-OS directly into your normal Linux user account. It does not run inside PRoot and does not replace your Linux distribution or bootloader.
+
+Supported package-manager families include:
+- Debian, Ubuntu, Linux Mint, Pop!_OS and compatible distributions (APT)
+- Arch Linux and Arch-based distributions (Pacman)
+- Fedora (DNF)
+- openSUSE (Zypper)
+- Alpine Linux (APK)
+- Void Linux (XBPS)
+- Gentoo (Portage)
+
+It works on CPU architectures supported by your distribution's Python 3 packages, including **x86_64** and **AArch64/ARM64**. Other architectures may work where Python and Tkinter are packaged.
+
+Install Git, clone the project, and run the native installer:
+
+```bash
+git clone https://github.com/zaydzaydfarhat-blip/py-os-full
+cd py-os-full
+bash setup-linux.sh
+```
+
+The installer uses your distribution's package manager to install Python and Tkinter, then places user-level commands in `~/.local/bin` and a desktop-app entry in `~/.local/share/applications`. It may ask for your administrator password to install system packages.
+
+Run:
+- `py-os` — start the terminal interface.
+- `py-os-gui` — start the PY-OS graphical desktop.
+- `py-os-full-update` — update the combined project.
+
+Make sure `~/.local/bin` is in your `PATH`. For the GUI, log in to a graphical Linux session. Tkinter needs an X11 display; Wayland desktops normally provide this through XWayland. If no display is available, the GUI launcher explains what is missing.
 
 ## Install on Termux
 
@@ -13,7 +45,7 @@ cd py-os-full
 bash setup.sh
 ```
 
-For the graphical desktop, install the **Termux:X11 Android app** and run `bash setup.sh` from the main Termux app. Setup installs `termux-x11-nightly`, `xorg-xdpyinfo`, Python, and Tkinter. Run `py-os-gui`: it reuses display `:0` if already running, otherwise starts Termux:X11, opens its Android activity, and launches the original PY-OS desktop. **No Openbox, XFCE, or other desktop environment is required.**
+For the graphical desktop, install the **Termux:X11 Android app** and run `bash setup.sh` from the main Termux app. Setup installs `termux-x11-nightly`, `xorg-xdpyinfo`, Python, and Tkinter. Run `py-os-gui`: it reuses display `:0` if already running, otherwise starts Termux:X11, opens its Android activity, and launches the PY-OS desktop. **No Openbox, XFCE, or other desktop environment is required.**
 
 ## Commands
 
@@ -28,15 +60,16 @@ For the graphical desktop, install the **Termux:X11 Android app** and run `bash 
 All three update commands update the same combined repository, including both CLI and GUI. You can also update everything yourself with:
 
 ```bash
-cd ~/py-os-full
-git pull
+cd py-os-full
+git pull --ff-only
 ```
 
 ## What's included
 
 - `cli/` — the PY-OS terminal interface and its supporting files.
-- `gui/` — the Tkinter desktop, X11 launcher, and web demo files.
-- `setup.sh` — installs the required dependencies and the five command launchers into Termux's `$PREFIX/bin`.
+- `gui/` — the Tkinter desktop, Termux:X11 launcher, and web demo files.
+- `setup.sh` — the original Termux installer.
+- `setup-linux.sh` — the native Linux PC installer.
 
 ### PY-OS GUI desktop
 
@@ -82,9 +115,9 @@ It opens another window every 2 seconds, but never tracks more than 12 open test
 ## Notes
 
 - Run `bash setup.sh` from the cloned project folder in the main Termux app.
-- If you move the project folder, run `bash setup.sh` again to refresh the command paths.
-- The GUI requires the Termux:X11 Android app. The `py-os-gui` launcher attempts to open its activity automatically.
-- Use the desktop's **Leave** button, Ctrl+C, or Ctrl+Z to exit. The launcher cleans up the GUI and only stops the X11 server process it started; if an X11 server was already running, PY-OS leaves it running.
+- Run `bash setup-linux.sh` from a normal Linux user session for native PC installation.
+- If you move the project folder, rerun the matching installer to refresh command paths.
+- The Termux GUI launcher manages the Termux:X11 server it starts; the native Linux launcher uses the already-running desktop display.
 - The optional BusyBox terminal simulator in the CLI uses BusyBox if installed.
 
 ## Credits
