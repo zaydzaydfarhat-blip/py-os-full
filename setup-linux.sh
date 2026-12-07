@@ -105,14 +105,51 @@ StartupNotify=true
 EOF
 chmod 644 "$APP_DIR/py-os.desktop"
 
-# Make the launchers available in future terminal sessions.
+# Configure the startup file for the user's actual shell (not every shell's files).
+# The installer may be launched from Bash even when the user's login shell is different,
+# so prefer the account's configured login shell and fall back to the current shell.
+LOGIN_SHELL="${SHELL:-}"
+if command -v getent >/dev/null 2>&1; then
+    ACCOUNT_SHELL="$(getent passwd "${USER:-$(id -un)}" | cut -d: -f7 || true)"
+    [[ -n "$ACCOUNT_SHELL" ]] && LOGIN_SHELL="$ACCOUNT_SHELL"
+fi
+SHELL_NAME="$(basename -- "${LOGIN_SHELL:-sh}")"
 PATH_LINE='export PATH="$HOME/.local/bin:$PATH"'
-# Cover login and interactive shells for Bash, Zsh, and common desktop sessions.
-for rc_file in "$HOME/.profile" "$HOME/.bash_profile" "$HOME/.bashrc" "$HOME/.zprofile" "$HOME/.zshrc"; do
-    if ! grep -Fqx "$PATH_LINE" "$rc_file" 2>/dev/null; then
-        printf '\n# PY-OS Full command-line launchers\n%s\n' "$PATH_LINE" >> "$rc_file"
+
+add_path_line() {
+    local file="$1" line="$2"
+    mkdir -p "$(dirname -- "$file")"
+    touch "$file"
+    if ! grep -Fqx "$line" "$file"; then
+        printf '\n# PY-OS Full command-line launchers\n%s\n' "$line" >> "$file"
     fi
-done
+    echo "Configured PATH in: $file"
+}
+
+case "$SHELL_NAME" in
+    bash)
+        # Bash reads .bashrc for interactive shells; login shells may use .bash_profile.
+        add_path_line "$HOME/.bashrc" "$PATH_LINE"
+        if [[ -f "$HOME/.bash_profile" ]]; then
+            add_path_line "$HOME/.bash_profile" '[[ -f "$HOME/.bashrc" ]] && source "$HOME/.bashrc"'
+        elif [[ -f "$HOME/.profile" ]]; then
+            add_path_line "$HOME/.profile" '[[ -f "$HOME/.bashrc" ]] && . "$HOME/.bashrc"'
+        else
+            add_path_line "$HOME/.bash_profile" '[[ -f "$HOME/.bashrc" ]] && source "$HOME/.bashrc"'
+        fi
+        ;;
+    zsh)
+        add_path_line "$HOME/.zshenv" "$PATH_LINE"
+        ;;
+    fish)
+        add_path_line "$HOME/.config/fish/conf.d/py-os.fish" 'fish_add_path --global "$HOME/.local/bin"'
+        ;;
+    *)
+        # POSIX-compatible login-shell fallback (dash, sh, ksh, etc.).
+        add_path_line "$HOME/.profile" "$PATH_LINE"
+        echo "Shell '$SHELL_NAME' uses the POSIX .profile fallback."
+        ;;
+esac
 
 echo
 echo "PY-OS Full native Linux installation complete!"
